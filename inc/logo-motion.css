@@ -4,6 +4,7 @@
 .logo-rig .logo-part { visibility: hidden; }
 .logo-rig.is-loaded .logo-part { visibility: visible; }
 .logo-rig.is-loaded .logo-fallback { visibility: hidden; }
+.logo-rig.is-loaded .logo-part:not([data-part="head"]) { will-change: transform; }
 .logo-rig [data-part="jaw"] { transform-origin: 69.8% 71.6%; }
 .logo-rig [data-part="D"] { transform-origin: 10% 63%; }
 .logo-rig [data-part="e"] { transform-origin: 26% 68%; }
@@ -13,4 +14,5 @@
 .logo-rig [data-part="T"] { transform-origin: 94% 60%; }
 @media (prefers-reduced-motion: reduce) {
   .logo-rig .logo-part { transform: none !important; }
+  .logo-rig.is-loaded .logo-part { will-change: auto; }
 }

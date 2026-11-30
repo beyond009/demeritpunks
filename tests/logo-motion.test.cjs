@@ -125,9 +125,9 @@ test('pose is bounded and continuous through cycle boundaries; breath requires a
 test('short frames throttle sprite writes; elapsed delta is bounded and smoke origin stays at mouth', async () => {
   const f = fixture({ width: 390, coarse: true }); await f.settle();
   f.tick(1000); const initialWrites = f.writes;
-  f.tick(1005); f.tick(1010); f.tick(1020); f.tick(1030);
+  f.tick(1005); f.tick(1010); f.tick(1015);
   assert.equal(f.writes, initialWrites);
-  f.tick(1040); assert.equal(f.writes - initialWrites, 7);
+  f.tick(1017); assert.equal(f.writes - initialWrites, 7);
   assert.equal(f.callbacks.size, 1);
   const beforeGap = Number(f.rig.dataset.openness);
   f.tick(10000); assert.ok(Math.abs(Number(f.rig.dataset.openness) - beforeGap) < .07);
@@ -138,6 +138,14 @@ test('short frames throttle sprite writes; elapsed delta is bounded and smoke or
   assert.ok(emission.y > 370 && emission.y < 379, emission);
   assert.equal(emission.scale, 1);
   assert.ok(f.updates.every(e => !e.active || (Number.isFinite(e.x) && Number.isFinite(e.y))));
+});
+
+test('phone sprites update at 60fps on both 60Hz and 120Hz displays without uneven frame skipping', async () => {
+  for (const hz of [60, 120]) {
+    const f = fixture({ width: 390, coarse: true }); await f.settle();
+    for (let i = 0; i < hz; i++) f.tick(1000 + i * 1000 / hz);
+    assert.equal(f.writes / 7, 60, `${hz}Hz display should receive 60 evenly paced poses`);
+  }
 });
 
 

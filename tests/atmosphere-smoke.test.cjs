@@ -124,3 +124,19 @@ test('context restoration reuploads existing field without resetting physics or 
   f.atmosphere.render(300.05, 130, .5);
   assert.ok(f.calls.steps.at(-1) <= .051);
 });
+
+test('scrolling updates eye origins without clearing or reallocating the WebGL canvas', () => {
+  const f = fixture({ width: 390 });
+  let allocations = 0;
+  for (const key of ['width', 'height']) {
+    let current = f.canvas[key];
+    Object.defineProperty(f.canvas, key, { get: () => current, set: value => { current = value; allocations++; } });
+  }
+  f.atmosphere.resize(390, 844, [[100, 50], [200, 60]]);
+  f.atmosphere.resize(390, 844, [[100, 20], [200, 30]]);
+  f.atmosphere.render(0, 145, .8);
+  assert.equal(allocations, 0);
+  assert.deepEqual(f.uniforms.eyes, [100, 20, 200, 30]);
+  f.atmosphere.resize(844, 390, [[100, 20], [200, 30]]);
+  assert.equal(allocations, 2, 'rotating the viewport does resize both dimensions');
+});

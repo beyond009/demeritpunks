@@ -254,8 +254,12 @@
       uploadPending = true;
       if (select(compact) === false) { canvas.hidden = true; return; }
       const scale = Math.min(.65, (compact ? 280 : 620) / w, (compact ? 300 : 520) / h);
-      canvas.width = Math.max(1, Math.round(w * scale));
-      canvas.height = Math.max(1, Math.round(h * scale));
+      const nextWidth = Math.max(1, Math.round(w * scale));
+      const nextHeight = Math.max(1, Math.round(h * scale));
+      // Scroll changes eye origins, not the render target. Reassigning these
+      // properties clears/reallocates the WebGL buffer even at the same size.
+      if (canvas.width !== nextWidth) canvas.width = nextWidth;
+      if (canvas.height !== nextHeight) canvas.height = nextHeight;
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
     function render(seconds, degrees, level, levels = [1, 1]) {

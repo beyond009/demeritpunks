@@ -2,7 +2,7 @@ window.DemeritCatalog = [
   {
     "id": "split-10",
     "title": "Split 10\"",
-    "cover": "/inc/split-10.jpg",
+    "cover": "/inc/split-10-thumb.webp",
     "tracks": [
       {
         "id": "walking-out-of-fog",
@@ -30,7 +30,7 @@ window.DemeritCatalog = [
   {
     "id": "bastards-of-the-nation",
     "title": "Bastards of the Nation",
-    "cover": "/inc/bastards-of-the-nation.jpg",
+    "cover": "/inc/bastards-of-the-nation-thumb.webp",
     "tracks": [
       {
         "id": "bye-bye-my-country",
@@ -44,7 +44,7 @@ window.DemeritCatalog = [
   {
     "id": "live-at-d22",
     "title": "Live @ D22",
-    "cover": "/inc/live-at-d22.jpg",
+    "cover": "/inc/live-at-d22-thumb.webp",
     "tracks": [
       {
         "id": "live-d22-intro",

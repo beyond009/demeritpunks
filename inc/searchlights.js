@@ -2,6 +2,7 @@
   const stage = document.querySelector('.searchlights');
   const glowLayer = document.querySelector('.eye-lights');
   const beams = [...stage.querySelectorAll('.beam')];
+  const sprites = window.DemeritBeamSprites?.create(stage);
   const glows = [...glowLayer.querySelectorAll('[data-glow]')];
   const mistCanvas = document.querySelector('.atmosphere-canvas');
   const atmosphere = window.DemeritAtmosphere?.create(mistCanvas);
@@ -13,7 +14,8 @@
   let frame = 0, lastFrame = 0, clock = 0, lastAudioTime = 0;
   let angle = 145, percussionMix = 0;
   let mistTime = 0, mistLight = .6, lastMistFrame = -Infinity;
-  let mistInterval = 40, lastBeamFrame = -Infinity, lastLiveFrame = -Infinity;
+  const mistInterval = 1000 / 30;
+  let lastLiveFrame = -Infinity;
   let compact = false, ready = false, liveSample = null;
   let drawnAngles = [NaN, NaN], drawnLevels = [NaN, NaN], drawnCompiled = null;
   let sound = { playing: false, advancing: false, cues: null };
@@ -93,13 +95,13 @@
       drawnCompiled = compiled;
     }
     const moved = angles.some((value, index) => !Number.isFinite(drawnAngles[index]) || Math.abs(value - drawnAngles[index]) > .015);
-    if (moved && (!compact || timestamp - lastBeamFrame >= 30)) {
+    if (moved) {
       beams.forEach((beam, index) => {
         beam.setAttribute('transform', `translate(${beam.dataset.x} ${beam.dataset.y}) rotate(${angles[index].toFixed(3)})`);
       });
       drawnAngles = angles.slice();
-      lastBeamFrame = timestamp;
     }
+
     if (compiled) {
       levels.forEach((level, index) => {
         if (!Number.isFinite(drawnLevels[index]) || Math.abs(level - drawnLevels[index]) > .002) {
@@ -113,14 +115,16 @@
       glowLayer.style.opacity = levels[0].toFixed(3);
       drawnLevels = levels.slice();
     }
+    sprites?.render(drawnAngles, compiled ? drawnLevels : [1, 1], stage.style.opacity);
 
     // Fog keeps its independent clock/density; only its received light uses
     // the haze channel. It never inherits either direct beam's opacity.
     if (animate) mistTime += dt;
     mistLight += (haze - mistLight) * (1 - Math.exp(-dt * (haze > mistLight ? 10 : 4)));
-    if (atmosphere && (!animate || timestamp - lastMistFrame >= mistInterval)) {
+    if (atmosphere && (!animate || timestamp - lastMistFrame >= mistInterval - .5)) {
       atmosphere.render(mistTime, angles, mistLight, levels);
-      lastMistFrame = timestamp;
+      const elapsed = timestamp - lastMistFrame;
+      lastMistFrame = Number.isFinite(elapsed) ? lastMistFrame + Math.max(1, Math.floor((elapsed + .5) / mistInterval)) * mistInterval : timestamp;
     }
     setData('mode', sound.playing ? 'music' : 'idle');
     setData('pattern', pattern);
@@ -136,9 +140,7 @@
   function measure() {
     const bounds = logo.getBoundingClientRect();
     compact = innerWidth < 700 || matchMedia('(pointer: coarse)').matches;
-    mistInterval = compact ? 55 : 40;
     drawnAngles = [NaN, NaN];
-    lastBeamFrame = -Infinity;
     const reach = Math.hypot(innerWidth, innerHeight) * 1.3;
     for (const layer of [stage, glowLayer]) layer.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
     stage.querySelectorAll('linearGradient').forEach(gradient => gradient.setAttribute('x2', reach));
@@ -154,7 +156,9 @@
       beam.querySelector('.beam-shaft').setAttribute('d', cone(2, reach * .018));
       glows[index].setAttribute('cx', x); glows[index].setAttribute('cy', y);
     });
-    atmosphere?.resize(innerWidth, innerHeight, beams.map(beam => [Number(beam.dataset.x), Number(beam.dataset.y)]));
+    const origins = beams.map(beam => [Number(beam.dataset.x), Number(beam.dataset.y)]);
+    sprites?.resize(reach, origins);
+    atmosphere?.resize(innerWidth, innerHeight, origins);
     lastMistFrame = -Infinity;
     ready = true;
     stage.classList.add('is-ready'); glowLayer.classList.add('is-ready');

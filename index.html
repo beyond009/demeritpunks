@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090706">
   <title>Demerit 过失乐队 — Punk Rock, Music &amp; Contact</title>
   <meta name="description" content="Demerit（过失乐队）官网。收听 Walking Out of Fog、Childhood Nightmare 等歌曲，获取乐队链接与联系方式。Chinese punk rock band: music, links and contact.">
   <link rel="canonical" href="https://demeritpunks.com/">
@@ -66,8 +67,8 @@
   </script>
   <link rel="icon" type="image/png" href="/inc/logo.png">
   <link rel="preload" href="/inc/fonts/cabin-sketch-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/inc/estilo.css?v=seek-2">
-  <link rel="stylesheet" href="/inc/logo-motion.css?v=1">
+  <link rel="stylesheet" href="/inc/estilo.css?v=mobile-3">
+  <link rel="stylesheet" href="/inc/logo-motion.css?v=2">
 </head>
 <body>
   <canvas class="atmosphere-canvas" aria-hidden="true"></canvas>
@@ -138,7 +139,7 @@
   <section class="player" aria-label="Demerit music player">
     <audio id="music" class="native-player" controls preload="metadata" src="/audio/walking-out-of-fog.mp3"></audio>
     <div class="player-dock">
-      <div class="dock-track"><img class="album-thumb" src="/inc/split-10.jpg" width="38" height="38" alt=""><div class="track-info"><h2 id="track-title">Walking Out of Fog</h2><p id="player-status" role="status">Demerit · Split 10&quot;</p></div></div>
+      <div class="dock-track"><img class="album-thumb" src="/inc/split-10-thumb.webp" width="38" height="38" alt=""><div class="track-info"><h2 id="track-title">Walking Out of Fog</h2><p id="player-status" role="status">Demerit · Split 10&quot;</p></div></div>
       <div class="dock-center">
         <div class="transport"><button id="previous" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zm13 0L9 12l10 7z"/></svg></button><button id="play" class="play-button" type="button" aria-label="Play"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm7 0h4v14h-4z"/></svg></button><button id="next" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5l10 7-10 7z"/></svg></button></div>
         <div class="timeline"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="258.463" step=".1" value="0" aria-label="Seek" aria-valuetext="0:00" disabled><span id="duration">4:18</span></div>
@@ -162,9 +163,10 @@
   <script src="/inc/catalog.js?v=lighting-7" defer></script>
   <script src="/inc/player.js?v=seek-4" defer></script>
   <script src="/inc/smoke-physics.js?v=8" defer></script>
-  <script src="/inc/atmosphere.js?v=fluid5" defer></script>
-  <script src="/inc/searchlights.js?v=score4" defer></script>
-  <script src="/inc/logo-motion.js?v=8" defer></script>
+  <script src="/inc/atmosphere.js?v=fluid6" defer></script>
+  <script src="/inc/beam-sprites.js?v=1" defer></script>
+  <script src="/inc/searchlights.js?v=score5" defer></script>
+  <script src="/inc/logo-motion.js?v=9" defer></script>
   <script type="module" src="/inc/analytics.js"></script>
 </body>
 </html>

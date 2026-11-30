@@ -34,12 +34,10 @@
   atmosphere?.setEmission({ active: false });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0, last = 0, lastDraw = -Infinity, clock = 0, loaded = false;
-  let compact = false, bounds = null;
+  let bounds = null;
 
   function measure() {
     bounds = rig.getBoundingClientRect();
-    compact = innerWidth < 700 || matchMedia('(pointer: coarse)').matches;
-
     lastDraw = -Infinity;
     schedule();
   }
@@ -57,7 +55,8 @@
     const value = pose(clock);
     // CSS pixel offsets are derived from the original 510px source canvas.
     const scale = bounds.width / 510;
-    if (timestamp - lastDraw >= (compact ? 40 : 30)) {
+    const interval = 1000 / 60;
+    if (timestamp - lastDraw >= interval - .5) {
       jaw.style.transform = `translate(${(value.jaw.x * scale).toFixed(3)}px,${(value.jaw.y * scale).toFixed(3)}px) rotate(${value.jaw.rotation.toFixed(3)}deg)`;
       letters.forEach((image, index) => {
         const movement = value.letters[index];
@@ -65,7 +64,10 @@
       });
       rig.dataset.openness = value.openness.toFixed(3);
       rig.dataset.motionTime = clock.toFixed(2);
-      lastDraw = timestamp;
+      // Carry the remainder: a 40ms threshold on a 60Hz phone rounded up to
+      // three refreshes (20fps). Align to the refresh clock instead.
+      const elapsed = timestamp - lastDraw;
+      lastDraw = Number.isFinite(elapsed) ? lastDraw + Math.max(1, Math.floor((elapsed + .5) / interval)) * interval : timestamp;
     }
     // Exhalation starts inside the existing black mouth opening, below M.
     // Birth positions follow the mouth; existing wisps move in room space.

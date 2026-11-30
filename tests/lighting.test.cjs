@@ -252,9 +252,10 @@ test('v3 renderer: per-eye levels/angles, independent haze, exact seeks and no l
   const reduce = { matches: false, addEventListener() {} };
   const document = { hidden: false, querySelector: name => ({ '.searchlights': stage, '.eye-lights': glowLayer, '.logo': logo })[name],
     getElementById: () => audio, addEventListener(name, listener) { events[name] = listener; } };
-  const events = {}, airFrames = [];
+  const events = {}, airFrames = [], spriteFrames = [];
   let callback, liveCalls = 0, rms = .1, latency = 0;
   const context = { window: { DemeritScore: score,
+    DemeritBeamSprites: { create: () => ({ resize() {}, render: (angles, levels, opacity) => spriteFrames.push({ angles: [...angles], levels: [...levels], opacity }) }) },
     DemeritAudio: { sample: () => { liveCalls++; return { ready: true, rms, hit: 1, hits: liveCalls, latency }; } },
     DemeritAtmosphere: { create: () => ({ resize() {}, render: (...values) => airFrames.push(values) }) },
     addEventListener: (name, listener) => { events[name] = listener; } }, document,
@@ -268,6 +269,8 @@ test('v3 renderer: per-eye levels/angles, independent haze, exact seeks and no l
   const expected = score.read(cues, .5);
   assert.equal(stage.style.opacity, '1');
   assert.equal(glowLayer.style.opacity, '1');
+  assert.deepEqual(spriteFrames.at(-1).angles, expected.angles, 'cached beams receive the current scored angles');
+  assert.deepEqual(spriteFrames.at(-1).levels, expected.levels, 'cached beams use the same frame of scored brightness');
   assert.notEqual(beams[0].style.opacity, beams[1].style.opacity);
   assert.deepEqual(Array.from(airFrames.at(-1)[1]), expected.angles, 'fog receives both scored head angles');
   for (let i = 0; i < 2; i++) {
