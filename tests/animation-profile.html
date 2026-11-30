@@ -12,16 +12,14 @@ document.querySelector('iframe').addEventListener('load', event => {
   const started = performance.now();
   const warmup = 3000, duration = 10000;
   let last = 0, finished = false;
-  let logoUpdates = 0, beamUpdates = 0;
+  let logoUpdates = 0;
   const mutations = new view.MutationObserver(entries => {
     if (performance.now() - started < warmup || finished) return;
     for (const entry of entries) {
       if (entry.target.matches('[data-part="jaw"]')) logoUpdates++;
-      if (entry.target.matches('.beam[data-eye="left"]') && entry.attributeName === 'transform') beamUpdates++;
     }
   });
   mutations.observe(view.document.querySelector('.logo-rig [data-part="jaw"]'), { attributes:true, attributeFilter:['style'] });
-  mutations.observe(view.document.querySelector('.beam[data-eye="left"]'), { attributes:true, attributeFilter:['transform'] });
   view.requestAnimationFrame = callback => original(timestamp => {
     const before = performance.now();
     callback(timestamp);
@@ -43,7 +41,7 @@ document.querySelector('iframe').addEventListener('load', event => {
     else {
       finished = true; observer.disconnect(); mutations.disconnect();
       document.getElementById('result').textContent = JSON.stringify({
-        logoUpdatesPerSecond:logoUpdates / (duration / 1000), beamUpdatesPerSecond:beamUpdates / (duration / 1000), frames: summary(samples), callbacks: summary(work),
+        logoUpdatesPerSecond:logoUpdates / (duration / 1000), frames: summary(samples), callbacks: summary(work),
         longTasks: summary(tasks), framesOver25ms:samples.filter(value=>value>25).length,
         renderer:view.document.querySelector('.atmosphere-canvas').dataset,
         logoScript:[...view.document.scripts].find(script=>script.src.includes('logo-motion.js'))?.src,

@@ -48,7 +48,6 @@ test('only content-versioned URLs receive immutable cache headers; album changes
   assert.equal(immutable.length, 1);
   assert.equal(immutable[0].source, '/assets/:path*');
   assert.match(immutable[0].headers[0].value, /max-age=31536000/);
-  assert.match(html, /class="album-thumb" src="[^\"]+-thumb\.webp"/);
   const context = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'inc/catalog.js'), 'utf8'), context);
   for (const album of context.window.DemeritCatalog) {

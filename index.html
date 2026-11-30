@@ -67,59 +67,23 @@
   </script>
   <link rel="icon" type="image/png" href="/inc/logo.png">
   <link rel="preload" href="/inc/fonts/cabin-sketch-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/inc/estilo.css?v=mobile-3">
-  <link rel="stylesheet" href="/inc/logo-motion.css?v=2">
+  <link rel="stylesheet" href="/inc/estilo.css">
+  <link rel="stylesheet" href="/inc/logo-motion.css">
 </head>
 <body>
   <canvas class="atmosphere-canvas" aria-hidden="true"></canvas>
-  <svg class="searchlights" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <filter id="beam-haze" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="18"/></filter>
-      <filter id="beam-body" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
-      <filter id="beam-inner" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="3"/></filter>
-      <linearGradient id="beam-amber" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1400" y2="0">
-        <stop stop-color="#ffe6a0" stop-opacity="1"/>
-        <stop offset=".18" stop-color="#ffba4c" stop-opacity=".95"/>
-        <stop offset=".55" stop-color="#f58d28" stop-opacity=".55"/>
-        <stop offset="1" stop-color="#ad4a13" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-    <g class="beam" data-eye="left">
-      <path class="beam-halo" fill="url(#beam-amber)" filter="url(#beam-haze)"/>
-      <path class="beam-body" fill="url(#beam-amber)" filter="url(#beam-body)"/>
-      <path class="beam-inner" fill="url(#beam-amber)" filter="url(#beam-inner)"/>
-      <path class="beam-shaft" fill="url(#beam-amber)" filter="url(#beam-inner)"/>
-    </g>
-    <g class="beam" data-eye="right">
-      <path class="beam-halo" fill="url(#beam-amber)" filter="url(#beam-haze)"/>
-      <path class="beam-body" fill="url(#beam-amber)" filter="url(#beam-body)"/>
-      <path class="beam-inner" fill="url(#beam-amber)" filter="url(#beam-inner)"/>
-      <path class="beam-shaft" fill="url(#beam-amber)" filter="url(#beam-inner)"/>
-    </g>
-  </svg>
-  <svg class="eye-lights" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <radialGradient id="ember">
-        <stop stop-color="#ffe0a0" stop-opacity=".9"/>
-        <stop offset=".12" stop-color="#ffc46a" stop-opacity=".7"/>
-        <stop offset=".3" stop-color="#f3a33f" stop-opacity=".3"/>
-        <stop offset="1" stop-color="#e77c22" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <circle data-glow="left" r="19" fill="url(#ember)"/>
-    <circle data-glow="right" r="21" fill="url(#ember)"/>
-  </svg>
+  <canvas class="stage-lights" aria-hidden="true"></canvas>
   <main id="centro" aria-label="Demerit">
     <div class="logo logo-rig" role="img" aria-label="Demerit skull logo">
       <img class="logo-fallback" src="/inc/logo.png" width="510" height="531" alt="">
-      <img class="logo-part" data-part="jaw" src="/inc/logo-layers/jaw.png?v=2" width="510" height="531" alt="" aria-hidden="true">
-      <img class="logo-part" data-part="D" src="/inc/logo-layers/D.png?v=2" width="510" height="531" alt="" aria-hidden="true">
-      <img class="logo-part" data-part="e" src="/inc/logo-layers/lower-e.png?v=2" width="510" height="531" alt="" aria-hidden="true">
-      <img class="logo-part" data-part="M" src="/inc/logo-layers/M.png?v=2" width="510" height="531" alt="" aria-hidden="true">
-      <img class="logo-part" data-part="E" src="/inc/logo-layers/upper-E.png?v=2" width="510" height="531" alt="" aria-hidden="true">
-      <img class="logo-part" data-part="Ri" src="/inc/logo-layers/Ri.png?v=2" width="510" height="531" alt="" aria-hidden="true">
-      <img class="logo-part" data-part="T" src="/inc/logo-layers/T.png?v=2" width="510" height="531" alt="" aria-hidden="true">
-      <img class="logo-part" data-part="head" src="/inc/logo-layers/head.png?v=2" width="510" height="531" alt="" aria-hidden="true">
+      <img class="logo-part" data-part="jaw" src="/inc/logo-layers/jaw.png" width="510" height="531" alt="" aria-hidden="true">
+      <img class="logo-part" data-part="D" src="/inc/logo-layers/D.png" width="510" height="531" alt="" aria-hidden="true">
+      <img class="logo-part" data-part="e" src="/inc/logo-layers/lower-e.png" width="510" height="531" alt="" aria-hidden="true">
+      <img class="logo-part" data-part="M" src="/inc/logo-layers/M.png" width="510" height="531" alt="" aria-hidden="true">
+      <img class="logo-part" data-part="E" src="/inc/logo-layers/upper-E.png" width="510" height="531" alt="" aria-hidden="true">
+      <img class="logo-part" data-part="Ri" src="/inc/logo-layers/Ri.png" width="510" height="531" alt="" aria-hidden="true">
+      <img class="logo-part" data-part="T" src="/inc/logo-layers/T.png" width="510" height="531" alt="" aria-hidden="true">
+      <img class="logo-part" data-part="head" src="/inc/logo-layers/head.png" width="510" height="531" alt="" aria-hidden="true">
     </div>
     <h1>follow us on...</h1>
     <nav class="socials" aria-label="Follow Demerit">
@@ -139,34 +103,30 @@
   <section class="player" aria-label="Demerit music player">
     <audio id="music" class="native-player" controls preload="metadata" src="/audio/walking-out-of-fog.mp3"></audio>
     <div class="player-dock">
-      <div class="dock-track"><img class="album-thumb" src="/inc/split-10-thumb.webp" width="38" height="38" alt=""><div class="track-info"><h2 id="track-title">Walking Out of Fog</h2><p id="player-status" role="status">Demerit · Split 10&quot;</p></div></div>
+      <div class="dock-track"><img class="album-thumb" width="38" height="38" alt=""><div class="track-info"><h2 id="track-title"></h2><p id="player-status" role="status"></p></div></div>
       <div class="dock-center">
         <div class="transport"><button id="previous" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zm13 0L9 12l10 7z"/></svg></button><button id="play" class="play-button" type="button" aria-label="Play"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm7 0h4v14h-4z"/></svg></button><button id="next" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5l10 7-10 7z"/></svg></button></div>
-        <div class="timeline"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="258.463" step=".1" value="0" aria-label="Seek" aria-valuetext="0:00" disabled><span id="duration">4:18</span></div>
+        <div class="timeline"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1" step=".1" value="0" aria-label="Seek" disabled><span id="duration">0:00</span></div>
       </div>
       <div class="dock-actions"><button id="queue-toggle" type="button" aria-label="Open playlist" aria-expanded="false" aria-controls="queue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v2H4zm0 6h16v2H4zm0 6h10v2H4zm13-1 5 3-5 3z"/></svg></button></div>
     </div>
     <div id="queue" class="queue" hidden>
-      <div class="player-heading"><span class="player-kicker">SPLIT 10&quot; · 3 TRACKS</span><button id="queue-close" type="button" aria-label="Close playlist">×</button></div>
-      <label class="album-picker" for="album-select"><span class="sr-only">Choose album</span><select id="album-select" aria-label="Choose album"><option value="split-10">Split 10&quot;</option><option value="bastards-of-the-nation">Bastards of the Nation</option><option value="live-at-d22">Live @ D22</option></select></label>
-      <ol class="playlist" aria-label="Tracks">
-        <li><button type="button" data-track="0" aria-current="true"><span class="track-number">01</span><span>Walking Out of Fog</span><span class="track-duration">4:18</span></button></li>
-        <li><button type="button" data-track="1"><span class="track-number">02</span><span>Barefaced Lies &amp; Bullshit Peace</span><span class="track-duration">3:55</span></button></li>
-        <li><button type="button" data-track="2"><span class="track-number">03</span><span>Childhood Nightmare</span><span class="track-duration">3:59</span></button></li>
-      </ol>
+      <div class="player-heading"><span class="player-kicker"></span><button id="queue-close" type="button" aria-label="Close playlist">×</button></div>
+      <label class="album-picker" for="album-select"><span class="sr-only">Choose album</span><select id="album-select" aria-label="Choose album"></select></label>
+      <ol class="playlist" aria-label="Tracks"></ol>
 
     </div>
-    <noscript><p><a href="/audio/barefaced-lies.mp3">Barefaced Lies &amp; Bullshit Peace</a> / <a href="/audio/childhood-nightmare.mp3">Childhood Nightmare</a></p></noscript>
+    <noscript><p><a href="/audio/walking-out-of-fog.mp3">Walking Out of Fog</a> / <a href="/audio/barefaced-lies.mp3">Barefaced Lies &amp; Bullshit Peace</a> / <a href="/audio/childhood-nightmare.mp3">Childhood Nightmare</a> / <a href="/audio/bye-bye-my-country.mp3">Bye Bye My Country</a></p></noscript>
   </section>
-  <script src="/inc/audio-analysis.js?v=4" defer></script>
-  <script src="/inc/light-score.js?v=3" defer></script>
-  <script src="/inc/catalog.js?v=lighting-7" defer></script>
-  <script src="/inc/player.js?v=seek-4" defer></script>
-  <script src="/inc/smoke-physics.js?v=8" defer></script>
-  <script src="/inc/atmosphere.js?v=fluid6" defer></script>
-  <script src="/inc/beam-sprites.js?v=1" defer></script>
-  <script src="/inc/searchlights.js?v=score5" defer></script>
-  <script src="/inc/logo-motion.js?v=9" defer></script>
+  <script src="/inc/catalog.js" defer></script>
+  <script src="/inc/audio-latency.js" defer></script>
+  <script src="/inc/player.js" defer></script>
+  <script src="/inc/light-director.js" defer></script>
+  <script src="/inc/smoke-physics.js" defer></script>
+  <script src="/inc/atmosphere.js" defer></script>
+  <script src="/inc/stage-lights.js" defer></script>
+  <script src="/inc/stage.js" defer></script>
+  <script src="/inc/logo-motion.js" defer></script>
   <script type="module" src="/inc/analytics.js"></script>
 </body>
 </html>

@@ -24,6 +24,19 @@
   const track = () => album.tracks[index];
   const trackStatus = () => `Demerit · ${album.title}`;
 
+  // The catalog is the single source of truth for titles, covers and lengths.
+  albumSelect.replaceChildren(...albums.map(item => {
+    const option = document.createElement('option');
+    option.value = item.id;
+    option.textContent = item.title;
+    return option;
+  }));
+  function renderTrack() {
+    document.getElementById('track-title').textContent = track().title;
+    document.querySelector('.album-thumb').src = album.cover;
+    status.textContent = trackStatus();
+  }
+
   function renderQueue() {
     albumSelect.value = queueAlbum.id;
     const count = queueAlbum.tracks.length;
@@ -134,11 +147,9 @@
     previewTime = pendingSeek = null;
     audio.src = track().src;
     audio.load();
-    document.getElementById('track-title').textContent = track().title;
-    document.querySelector('.album-thumb').src = album.cover;
     queueAlbum = album;
+    renderTrack();
     renderQueue();
-    status.textContent = trackStatus();
     progress();
     signal();
     loadCues(track());
@@ -209,6 +220,7 @@
   audio.volume = .8;
   player.classList.add('is-enhanced');
   audio.controls = false;
+  renderTrack();
   renderQueue();
   loadCues(track());
   progress();
