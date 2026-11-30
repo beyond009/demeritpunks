@@ -37,7 +37,7 @@ a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
   height: auto;
   margin: 0 auto;
   filter: brightness(.65);
-  will-change: transform, filter;
+  will-change: filter;
 }
 h1, .contact {
   font-family: "Cabin Sketch", Arial, serif;

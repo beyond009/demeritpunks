@@ -26,7 +26,7 @@
   let sound = { playing: false, advancing: false, cues: null };
   let show = null, layout = null, frameId = 0, ready = false, layoutDirty = false;
   let lastFrame = 0, lastMist = -Infinity, mistTime = 0, mistLight = .6;
-  let drawnBright = NaN, drawnPunch = NaN;
+  let drawnBright = NaN;
 
   function setData(name, value) {
     if (!lightCanvas) return;
@@ -126,10 +126,8 @@
     if (animate) {
       const bright = Math.round(frame.logo.bright * 100) / 100;
       if (bright !== drawnBright) { logo.style.filter = `brightness(${bright})`; drawnBright = bright; }
-      const punch = Math.round(frame.logo.punch * 1000) / 1000;
-      if (punch !== drawnPunch) { logo.style.transform = punch === 1 ? '' : `scale(${punch})`; drawnPunch = punch; }
     } else if (!Number.isNaN(drawnBright)) {
-      logo.style.filter = ''; logo.style.transform = ''; drawnBright = drawnPunch = NaN;
+      logo.style.filter = ''; drawnBright = NaN;
     }
 
     setData('mode', sound.playing ? 'music' : 'idle');

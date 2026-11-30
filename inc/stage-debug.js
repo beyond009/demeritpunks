@@ -66,7 +66,7 @@
         eyes: score.levels.map((level, index) => ({ angle: score.angles[index], level, color: amber, width: 1 })),
         floor: frame.floor.map(item => ({ ...item, level: 0 })),
         glow: score.levels, flare: 0, flash: 0, wash: 0, haze: score.haze,
-        logo: { bright: .65, punch: 1 }, mouth: 0 };
+        logo: { bright: .65 }, mouth: 0 };
     };
   });
 

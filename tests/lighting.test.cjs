@@ -44,7 +44,7 @@ for (const track of tracks) test(`${track.title}: director frames are bounded, s
     for (const value of [frame.flash, frame.haze, frame.wash, frame.flare, frame.mouth]) assert.ok(value >= 0 && value <= 1);
     assert.ok(frame.flash <= .45, 'a flash never washes the whole page to white');
     assert.ok(frame.logo.bright > 0 && frame.logo.bright <= 1.05);
-    assert.ok(frame.logo.punch >= 1 && frame.logo.punch <= 1.04);
+    assert.ok(!('punch' in frame.logo), 'the skull is lit, never scaled');
     eyeLevels.push(frame.eyes[0].level);
   }
   // Contrast: real darkness and real peaks, unlike the old 0.25–0.6 band.
@@ -145,4 +145,10 @@ test('latency probe never routes the audio element through Web Audio', async () 
   vm.runInNewContext(fs.readFileSync(path.join(root, 'inc/audio-latency.js'), 'utf8'), silent);
   await silent.window.DemeritAudio.start();
   assert.equal(silent.window.DemeritAudio.latency(), 0);
+});
+
+test('shaders never call pow(): a negative base is undefined on real GPUs', () => {
+  for (const file of ['inc/stage-lights.js', 'inc/atmosphere.js']) {
+    assert.ok(!/\bpow\s*\(/.test(fs.readFileSync(path.join(root, file), 'utf8')), file);
+  }
 });

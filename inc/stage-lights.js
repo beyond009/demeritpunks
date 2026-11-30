@@ -49,9 +49,14 @@
     void main() {
       float a = max(local.x, 0.0);
       float x = local.y;
-      float halo = exp(-pow(x / ((9.0 + a * .062) * vSpread), 2.0));
-      float body = exp(-pow(x / ((3.0 + a * .022) * vSpread), 2.0));
-      float core = exp(-pow(x / ((1.3 + a * .009) * vSpread), 2.0));
+      // Plain squares: GLSL power with a negative base is undefined
+      // and returns NaN on real GPUs, which erased every beam.
+      float h = x / ((9.0 + a * .062) * vSpread);
+      float b = x / ((3.0 + a * .022) * vSpread);
+      float c = x / ((1.3 + a * .009) * vSpread);
+      float halo = exp(-h * h);
+      float body = exp(-b * b);
+      float core = exp(-c * c);
       float fall = exp(-a / (vReach * .5)) * smoothstep(-26.0, 34.0, local.x);
       float dust = .76 + .24 * noise(vec2(a * .011 - time * .32, x * .035 + time * .08));
       float intensity = (halo * .3 + body * .42 + core * .5) * fall * dust;

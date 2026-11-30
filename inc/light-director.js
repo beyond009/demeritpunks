@@ -3,7 +3,7 @@
    song and the time, so seeking is exact and a moment always looks the same.
 
    Fixtures: two eye beams, four floor beams (two per bottom corner), eye
-   glows/flare, a whole-stage flash, fog wash, logo brightness/punch and a
+   glows/flare, a whole-stage flash, fog wash, logo brightness and a
    mouth smoke burst. Flashes are capped at three per second (WCAG 2.3.1). */
 (() => {
   const COLORS = {
@@ -163,7 +163,7 @@
       floor: [0, 1, 2, 3].map(() => ({ offset: 0, level: 0, color: COLORS.amber, width: 1 })),
       glow: [level, level], flare: 0, flash: 0, flashColor: COLORS.white,
       wash: 0, washColor: COLORS.amber, haze: paused ? .32 : breath * .7,
-      logo: { bright: .62, punch: 1 }, mouth: 0, beat: 0, bar: 0,
+      logo: { bright: .62 }, mouth: 0, beat: 0, bar: 0,
     };
   }
 
@@ -188,12 +188,10 @@
     // Drum hits per side. side −1 left, 1 right, 0 both.
     const decay = current.tier >= 2 ? .16 : .2;
     const hits = [0, 0];
-    let punch = 0;
     recent(show.accents, t, .9, (accent, age) => {
       const value = envelope(age, .012, accent.type === 'impact' ? .32 : decay) * (.55 + .45 * accent.strength);
       if (accent.side !== 1) hits[0] = Math.max(hits[0], value);
       if (accent.side !== 0) hits[1] = Math.max(hits[1], value);
-      if (accent.type === 'impact' || accent.type === 'kick') punch = Math.max(punch, value * (accent.type === 'impact' ? 1 : .35));
       return 0;
     });
     // Snare answers on 2/4 light one head at a time, a step below the main hits.
@@ -283,7 +281,6 @@
     }
     if (options.floor === false) floor.forEach(item => { item.level = 0; });
 
-    const impact = Math.min(1, recent(show.flashes, t, 1, (event, age) => event.type === 'impact' ? envelope(age, .01, .3) : 0));
     const mouth = Math.min(1, recent(show.bursts, t, 4, (event, age) => envelope(age, .12, 1.3)));
     const intensity = finite(options.intensity) ? options.intensity : 1;
     if (intensity !== 1) {
@@ -297,7 +294,7 @@
       flash: clamp(flash * .42), flashColor: COLORS.white,
       wash: clamp(wash + flash * .5), washColor,
       haze: clamp(haze + flash * .3),
-      logo: { bright: clamp(bright + flash * .25, 0, 1.05), punch: 1 + .035 * Math.max(impact, punch * (current.tier >= 2 ? 1 : .4)) },
+      logo: { bright: clamp(bright + flash * .25, 0, 1.05) },
       mouth, beat: beatIndex, bar: barIndex, beatPhase, barPhase,
     };
   }
