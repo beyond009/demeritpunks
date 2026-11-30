@@ -1,61 +1,74 @@
-import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+/* Static build. Starting from index.html, every referenced /inc/ or /audio/
+   file is published once under /assets/ with its own content hash in the
+   name (served immutable). A file that references others is rewritten first
+   and hashed after, so a change propagates only up its own chain: editing
+   CSS never changes an audio URL. Unreferenced files are not published. */
+import { mkdir, readFile, rm, writeFile, copyFile } from 'node:fs/promises';
+import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const output = join(root, 'dist');
+const TEXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg']);
+// A local asset path inside quotes, url(), or after the canonical origin.
+const REFERENCE = /(?<=["'(`]|https:\/\/demeritpunks\.com)\/(?:inc|audio)\/[\w@.\-/]+(?:\?v=[\w.-]*)?/g;
+
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-for (const asset of ['index.html', 'robots.txt', 'sitemap.xml', 'inc', 'audio']) {
-  await cp(join(root, asset), join(output, asset), { recursive: true });
-}
 
-// Social crawlers read the response HTML without running JavaScript. Keep all
-// cards static and use the image's content hash when platforms cache artwork.
-const socialImage = await readFile(join(root, 'inc/social-card.jpg'));
-const socialImageName = `social-card-${createHash('sha256').update(socialImage).digest('hex').slice(0, 12)}.jpg`;
-await writeFile(join(output, 'inc', socialImageName), socialImage);
-const homepage = (await readFile(join(root, 'index.html'), 'utf8'))
-  .replaceAll('/inc/social-card.jpg', `/inc/${socialImageName}`);
-await writeFile(join(output, 'index.html'), homepage);
-
-// The SDK is a standalone browser module; the rest of the site stays static.
+// Generated files: the Vercel analytics SDK as a standalone browser module.
+const generated = new Map();
 const sdk = await readFile(join(root, 'node_modules/@vercel/analytics/dist/index.mjs'), 'utf8');
-await writeFile(join(output, 'inc/vercel-analytics.mjs'), sdk.replace(/^\/\/# sourceMappingURL=.*$/m, ''));
-
-// Vercel provides the public intake paths at build time.
+generated.set('/inc/vercel-analytics.mjs', sdk.replace(/^\/\/# sourceMappingURL=.*$/m, ''));
 const config = process.env.VERCEL_OBSERVABILITY_CLIENT_CONFIG || '';
-const entry = `import { inject } from './vercel-analytics.mjs';\n` +
-  `inject({ mode: 'production', framework: 'html', debug: false }, ${JSON.stringify(config)});\n`;
-await writeFile(join(output, 'inc/analytics.js'), entry);
+generated.set('/inc/analytics.js', `import { inject } from '/inc/vercel-analytics.mjs';\n` +
+  `inject({ mode: 'production', framework: 'html', debug: false }, ${JSON.stringify(config)});\n`);
 
-// Version the complete resource graph, including CSS-relative images/fonts and
-// module imports. Every byte change gets a new URL before immutable caching.
-async function filesIn(directory) {
-  const entries = await readdir(join(output, directory), { withFileTypes: true });
-  const files = await Promise.all(entries.map(entry => {
-    const path = join(directory, entry.name);
-    return entry.isDirectory() ? filesIn(path) : [path];
-  }));
-  return files.flat().sort();
+// The browser reads only these cue fields; the baked v3 channels, cadence and
+// analysis provenance stay in the source JSON for the offline pipeline.
+function trimCues(text) {
+  const cues = JSON.parse(text);
+  const event = ({ time, type, strength, side }) => ({ time, type, strength, side });
+  return JSON.stringify({
+    duration: cues.duration, beats: cues.beats, downbeats: cues.downbeats,
+    accents: (cues.accents || []).map(event), details: (cues.details || []).map(event),
+    phrases: (cues.phrases || []).map(({ start, end, kind, energy, entrance, context }) => ({
+      start, end, kind, energy, entrance, context: context && { energy: context.energy } })),
+  });
 }
-const assets = [...await filesIn('inc'), ...await filesIn('audio')].sort();
-const hash = createHash('sha256').update('demerit-assets-v1\0');
-for (const path of assets) {
-  hash.update(path).update('\0').update(await readFile(join(output, path))).update('\0');
+
+const published = new Map(), visiting = new Set();
+async function publish(reference) {
+  const path = reference.replace(/\?.*$/, '');
+  if (published.has(path)) return published.get(path);
+  if (visiting.has(path)) throw new Error(`Circular asset reference: ${path}`);
+  visiting.add(path);
+  const extension = extname(path);
+  let content = generated.has(path) ? generated.get(path) : await readFile(join(root, path))
+    .catch(() => { throw new Error(`Missing asset referenced in the site: ${path}`); });
+  if (TEXT.has(extension)) {
+    let text = content.toString();
+    if (path.startsWith('/audio/') && extension === '.json') text = trimCues(text);
+    content = await rewrite(text);
+  }
+  const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
+  const url = `/assets${path.slice(0, -extension.length)}.${hash}${extension}`;
+  await mkdir(dirname(join(output, url)), { recursive: true });
+  await writeFile(join(output, url), content);
+  visiting.delete(path);
+  published.set(path, url);
+  return url;
 }
-const assetBase = `/assets/${hash.digest('hex').slice(0, 16)}`;
-const versionReferences = text => text.replaceAll('/inc/', `${assetBase}/inc/`)
-  .replaceAll('/audio/', `${assetBase}/audio/`);
-await mkdir(join(output, assetBase), { recursive: true });
-// Keep the original URLs available for existing links and cached older pages.
-for (const directory of ['inc', 'audio']) {
-  await cp(join(output, directory), join(output, assetBase, directory), { recursive: true });
+
+async function rewrite(text) {
+  const references = [...new Set(text.match(REFERENCE) || [])];
+  const urls = new Map();
+  for (const reference of references) urls.set(reference, await publish(reference));
+  return text.replace(REFERENCE, reference => urls.get(reference));
 }
-for (const path of assets.filter(path => /\.(js|mjs|css)$/.test(path))) {
-  const source = await readFile(join(output, path), 'utf8');
-  await writeFile(join(output, assetBase, path), versionReferences(source));
-}
-await writeFile(join(output, 'index.html'), versionReferences(await readFile(join(output, 'index.html'), 'utf8')));
-console.log(`Built static site with immutable resources at ${assetBase}.`);
+
+const homepage = await rewrite(await readFile(join(root, 'index.html'), 'utf8'));
+await writeFile(join(output, 'index.html'), homepage);
+for (const file of ['robots.txt', 'sitemap.xml']) await copyFile(join(root, file), join(output, file));
+console.log(`Built static site: ${published.size} content-hashed assets.`);

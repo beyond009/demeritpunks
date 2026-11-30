@@ -236,6 +236,37 @@
       resize(width, height, [[origins[0], origins[1]], [origins[2], origins[3]]]);
       canvas.hidden = !selected;
     });
+    // Prefer a worker so the solver never blocks a frame; the same module
+    // runs synchronously where workers are unavailable or fail to start.
+    function createPhysics() {
+      const local = () => window.DemeritSmokePhysics.create();
+      if (typeof Worker === 'undefined') return local();
+      let worker;
+      try { worker = new Worker('/inc/smoke-worker.js'); } catch { return local(); }
+      let busy = false, pending = 0, latest = null;
+      const proxy = {
+        field: { width: 0, height: 0, pixels: new Uint8Array(0), mass: 0, peak: 0 },
+        resize: (w, h) => worker.postMessage({ type: 'resize', width: w, height: h }),
+        setEmission: value => { latest = value; },
+        step(dt) {
+          pending += dt;
+          if (busy) return;
+          busy = true;
+          worker.postMessage({ type: 'step', dt: Math.min(.2, pending), emission: latest });
+          pending = 0;
+        },
+      };
+      worker.onmessage = ({ data }) => { proxy.field = data; busy = false; uploadPending = true; };
+      worker.onerror = event => {
+        event.preventDefault?.();
+        worker.terminate();
+        physics = local();
+        physics.resize(width, height);
+        if (latest) physics.setEmission(latest);
+      };
+      return proxy;
+    }
+
     function setEmission(next = {}) {
       mouthMode = true;
       emission = { x: finite(next.x, 0), y: finite(next.y, 0),
@@ -244,7 +275,7 @@
         scale: clamp(finite(next.scale, 1), .25, 3),
         active: !!next.active && Number.isFinite(next.x) && Number.isFinite(next.y) };
       if (!physics && window.DemeritSmokePhysics?.create) {
-        physics = window.DemeritSmokePhysics.create();
+        physics = createPhysics();
         physics.resize(width, height);
         lastPhysicsTime = null;
         uploadPending = true;

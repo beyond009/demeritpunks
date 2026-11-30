@@ -280,5 +280,5 @@
   }
   const api = { create };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else window.DemeritSmokePhysics = api;
+  else (typeof window !== 'undefined' ? window : self).DemeritSmokePhysics = api;
 })();

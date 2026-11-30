@@ -1,8 +1,13 @@
 # Offline music and light scores
 
-The browser samples a deterministic 50 Hz score against the audible media
-timeline. Audio files are kept intact. Models, separated stems and cached
-inference results stay offline; the static site only receives the small score.
+The offline pipeline produces musical facts: beats, downbeats, drum accents
+(with head side), details (snare answers, crashes, fills) and phrases with
+their full-mix energy. The browser's light director (`inc/light-director.js`)
+turns these into the show at runtime, so the choreography can change without
+re-running any analysis. The build ships only those fields; the baked v3
+channels stay in the source JSON for the `?debug` A/B comparison. Audio files
+are kept intact. Models, separated stems and cached inference results stay
+offline.
 
 Install `requirements-audio.txt` and optionally `requirements-meter.txt` in an
 isolated Python environment. FFmpeg must be on the path. From the repository:
