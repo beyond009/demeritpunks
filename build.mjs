@@ -25,17 +25,13 @@ const config = process.env.VERCEL_OBSERVABILITY_CLIENT_CONFIG || '';
 generated.set('/inc/analytics.js', `import { inject } from '/inc/vercel-analytics.mjs';\n` +
   `inject({ mode: 'production', framework: 'html', debug: false }, ${JSON.stringify(config)});\n`);
 
-// The browser reads only these cue fields; the baked v3 channels, cadence and
-// analysis provenance stay in the source JSON for the offline pipeline.
+// The browser (light-score.js) reads only the baked v3 channels and phrase
+// kinds. Beats, accents, cadence and analysis provenance stay in the source
+// JSON for the offline pipeline and its tests.
 function trimCues(text) {
-  const cues = JSON.parse(text);
-  const event = ({ time, type, strength, side }) => ({ time, type, strength, side });
-  return JSON.stringify({
-    duration: cues.duration, beats: cues.beats, downbeats: cues.downbeats,
-    accents: (cues.accents || []).map(event), details: (cues.details || []).map(event),
-    phrases: (cues.phrases || []).map(({ start, end, kind, energy, entrance, context }) => ({
-      start, end, kind, energy, entrance, context: context && { energy: context.energy } })),
-  });
+  const { version, duration, fps, encoding, channels, phrases } = JSON.parse(text);
+  return JSON.stringify({ version, duration, fps, encoding, channels,
+    phrases: (phrases || []).map(({ start, end, kind }) => ({ start, end, kind })) });
 }
 
 const published = new Map(), visiting = new Set();

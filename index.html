@@ -72,7 +72,43 @@
 </head>
 <body>
   <canvas class="atmosphere-canvas" aria-hidden="true"></canvas>
-  <canvas class="stage-lights" aria-hidden="true"></canvas>
+  <svg class="searchlights" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="beam-haze" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="18"/></filter>
+      <filter id="beam-body" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="beam-inner" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="3"/></filter>
+      <linearGradient id="beam-amber" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1400" y2="0">
+        <stop stop-color="#ffe6a0" stop-opacity="1"/>
+        <stop offset=".18" stop-color="#ffba4c" stop-opacity=".95"/>
+        <stop offset=".55" stop-color="#f58d28" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#ad4a13" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <g class="beam" data-eye="left">
+      <path class="beam-halo" fill="url(#beam-amber)" filter="url(#beam-haze)"/>
+      <path class="beam-body" fill="url(#beam-amber)" filter="url(#beam-body)"/>
+      <path class="beam-inner" fill="url(#beam-amber)" filter="url(#beam-inner)"/>
+      <path class="beam-shaft" fill="url(#beam-amber)" filter="url(#beam-inner)"/>
+    </g>
+    <g class="beam" data-eye="right">
+      <path class="beam-halo" fill="url(#beam-amber)" filter="url(#beam-haze)"/>
+      <path class="beam-body" fill="url(#beam-amber)" filter="url(#beam-body)"/>
+      <path class="beam-inner" fill="url(#beam-amber)" filter="url(#beam-inner)"/>
+      <path class="beam-shaft" fill="url(#beam-amber)" filter="url(#beam-inner)"/>
+    </g>
+  </svg>
+  <svg class="eye-lights" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="ember">
+        <stop stop-color="#ffe0a0" stop-opacity=".9"/>
+        <stop offset=".12" stop-color="#ffc46a" stop-opacity=".7"/>
+        <stop offset=".3" stop-color="#f3a33f" stop-opacity=".3"/>
+        <stop offset="1" stop-color="#e77c22" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle data-glow="left" r="19" fill="url(#ember)"/>
+    <circle data-glow="right" r="21" fill="url(#ember)"/>
+  </svg>
   <main id="centro" aria-label="Demerit">
     <div class="logo logo-rig" role="img" aria-label="Demerit skull logo">
       <img class="logo-fallback" src="/inc/logo.png" width="510" height="531" alt="">
@@ -118,14 +154,14 @@
     </div>
     <noscript><p><a href="/audio/walking-out-of-fog.mp3">Walking Out of Fog</a> / <a href="/audio/barefaced-lies.mp3">Barefaced Lies &amp; Bullshit Peace</a> / <a href="/audio/childhood-nightmare.mp3">Childhood Nightmare</a> / <a href="/audio/bye-bye-my-country.mp3">Bye Bye My Country</a></p></noscript>
   </section>
-  <script src="/inc/catalog.js" defer></script>
   <script src="/inc/audio-latency.js" defer></script>
+  <script src="/inc/light-score.js" defer></script>
+  <script src="/inc/catalog.js" defer></script>
   <script src="/inc/player.js" defer></script>
-  <script src="/inc/light-director.js" defer></script>
   <script src="/inc/smoke-physics.js" defer></script>
   <script src="/inc/atmosphere.js" defer></script>
-  <script src="/inc/stage-lights.js" defer></script>
-  <script src="/inc/stage.js" defer></script>
+  <script src="/inc/beam-sprites.js" defer></script>
+  <script src="/inc/searchlights.js" defer></script>
   <script src="/inc/logo-motion.js" defer></script>
   <script type="module" src="/inc/analytics.js"></script>
 </body>

@@ -22,15 +22,7 @@
     return { openness, breath, jaw: { x: -.45 * openness, y: 4.35 * openness + articulation * .38,
       rotation: -.8 * openness + articulation * .065 }, letters };
   }
-  // A musical smoke burst (entrances, chorus lifts) opens the jaw wide and
-  // exhales hard, on top of the slow ambient breathing cycle.
-  function withBurst(value, burst) {
-    if (!(burst > .01) || burst * .95 <= value.openness) return value;
-    const openness = burst * .95;
-    return { ...value, openness, breath: Math.max(value.breath, burst),
-      jaw: { x: -.45 * openness, y: 4.35 * openness, rotation: -.8 * openness } };
-  }
-  const api = { pose, withBurst };
+  const api = { pose };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   window.DemeritLogoMotion = api;
   const rig = document.querySelector('.logo-rig');
@@ -60,7 +52,7 @@
     last = timestamp;
     if (reduce.matches) { reset(); return; }
     clock += dt;
-    const value = withBurst(pose(clock), window.DemeritStage?.frame?.mouth || 0);
+    const value = pose(clock);
     // CSS pixel offsets are derived from the original 510px source canvas.
     const scale = bounds.width / 510;
     const interval = 1000 / 60;

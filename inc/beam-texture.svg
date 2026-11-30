@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -128 1088 256" width="1088" height="256">
+  <defs>
+    <linearGradient id="amber" gradientUnits="userSpaceOnUse" x1="0" x2="1024">
+      <stop stop-color="#ffe6a0"/>
+      <stop offset=".18" stop-color="#ffba4c" stop-opacity=".95"/>
+      <stop offset=".55" stop-color="#f58d28" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ad4a13" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="haze" x="-32" y="-128" width="1088" height="256" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="body" x="-32" y="-128" width="1088" height="256" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="inner" x="-32" y="-128" width="1088" height="256" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <g fill="url(#amber)">
+    <path d="M0 -4 1024 -61.44 1024 61.44 0 4Z" filter="url(#haze)" opacity=".95"/>
+    <path d="M0 -2 1024 -28.672 1024 28.672 0 2Z" filter="url(#body)"/>
+    <path d="M0 -1 1024 -12.288 1024 12.288 0 1Z" filter="url(#inner)" opacity=".85"/>
+    <path d="M0 -2 1024 -18.432 1024 18.432 0 2Z" filter="url(#inner)" opacity=".78"/>
+  </g>
+</svg>

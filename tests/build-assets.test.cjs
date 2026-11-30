@@ -58,11 +58,12 @@ test('only referenced files ship, each once; cue JSON carries only what the brow
   assert.ok(!fs.existsSync(path.join(output, 'inc')) && !fs.existsSync(path.join(output, 'audio')));
   for (const file of files.filter(file => file.startsWith('/assets/audio/') && file.endsWith('.json'))) {
     const cues = JSON.parse(read(file));
-    assert.deepEqual(Object.keys(cues).sort(), ['accents', 'beats', 'details', 'downbeats', 'duration', 'phrases']);
+    assert.deepEqual(Object.keys(cues).sort(), ['channels', 'duration', 'encoding', 'fps', 'phrases', 'version']);
+    assert.equal(cues.version, 3);
   }
   const source = fs.statSync(path.join(root, 'audio/walking-out-of-fog.json')).size;
   const shipped = read(files.find(file => /walking-out-of-fog\.[a-f0-9]{12}\.json$/.test(file))).length;
-  assert.ok(shipped < source * .4, `cue JSON shrinks (${shipped} of ${source} bytes)`);
+  assert.ok(shipped < source * .7, `cue JSON shrinks (${shipped} of ${source} bytes)`);
 });
 
 test('only content-versioned URLs receive immutable cache headers; album covers are small WebP', () => {

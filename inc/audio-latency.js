@@ -31,7 +31,10 @@
     }
   }
 
-  const api = { start, latency: () => latency };
+  // searchlights.js reads sample(): it only needs the output delay now. With
+  // ready: false it keeps the baked score's own levels (no live rms gain).
+  const sample = () => ({ ready: false, hit: 0, hits: 0, latency });
+  const api = { start, sample, latency: () => latency };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.DemeritAudio = api;
 })();

@@ -37,7 +37,6 @@ a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
   height: auto;
   margin: 0 auto;
   filter: brightness(.65);
-  will-change: filter;
 }
 h1, .contact {
   font-family: "Cabin Sketch", Arial, serif;
@@ -58,22 +57,31 @@ h1 { margin: 15px 0 0; }
 }
 .socials a:active img { transform: scale(.95); }
 
-/* Light layers: fog (low resolution, upscaled) and the WebGL fixtures. Both
-   are opaque black canvases added to the page with screen blending. */
-.atmosphere-canvas, .stage-lights {
+/* Light layers: fog (low resolution, upscaled), SVG beams with their cached
+   sprite replacement, and the eye glows. All add light with screen blending. */
+.searchlights, .eye-lights, .atmosphere-canvas, .beam-sprites {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
+  z-index: 2;
   pointer-events: none;
+  overflow: hidden;
   mix-blend-mode: screen;
 }
-.atmosphere-canvas { z-index: 2; }
-.stage-lights { z-index: 3; opacity: 0; transition: opacity .8s ease; }
-.stage-lights.is-ready { opacity: 1; }
-.atmosphere-canvas[hidden], .stage-lights[hidden] { display: none; }
+.searchlights, .eye-lights { opacity: 0; }
+.searchlights.is-ready, .eye-lights.is-ready { opacity: 1; }
+.eye-lights { z-index: 3; }
+.atmosphere-canvas[hidden] { display: none; }
+.beam-halo { opacity: .95; }
+.beam-body { opacity: 1; }
+.beam-inner { opacity: .85; }
+.beam-shaft { opacity: .78; }
+.beam-sprites { visibility: hidden; }
+.beam-sprite { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform, opacity; }
+.beam-sprite img { position: absolute; max-width: none; }
 @media (prefers-reduced-motion: reduce) {
-  .socials img, .contact a, .stage-lights { transition: none; }
+  .socials img, .contact a { transition: none; }
 }
 
 /* Player dock. Hand-drawn type and plain punk-era controls. */

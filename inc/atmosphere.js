@@ -18,15 +18,6 @@
     uniform vec2 headLevels;
     uniform float mouthMode;
     uniform sampler2D smokeDensity;
-    // Per-head colour (already scaled by nothing but tint), floor corner
-    // fixtures (position, direction, colour × level) and a flat flash wash.
-    uniform vec3 colorLeft;
-    uniform vec3 colorRight;
-    uniform vec4 floorOrigins;
-    uniform vec4 floorDirections;
-    uniform vec3 floorLeft;
-    uniform vec3 floorRight;
-    uniform vec3 wash;
 
     float concentration(vec2 p) {
       // Field row zero is screen-top. p is already in CSS top-down space,
@@ -73,15 +64,6 @@
       float falloff = exp(-travel / 1050.0) * smoothstep(-55.0, 110.0, along);
       return vec2(spill, core) * falloff;
     }
-    // Returns scattered spill (rgb) and the narrow shaft (rgb) of all fixtures.
-    void gather(vec2 p, float depth, out vec3 spill, out vec3 shaft) {
-      vec2 a = light(p, eyes.xy, directions.xy, depth) * headLevels.x;
-      vec2 b = light(p, eyes.zw, directions.zw, depth) * headLevels.y;
-      vec2 c = light(p, floorOrigins.xy, floorDirections.xy, depth);
-      vec2 d = light(p, floorOrigins.zw, floorDirections.zw, depth);
-      spill = colorLeft * a.x + colorRight * b.x + floorLeft * c.x + floorRight * d.x;
-      shaft = colorLeft * a.y + colorRight * b.y + floorLeft * c.y + floorRight * d.y;
-    }
     void main() {
       vec2 uv = gl_FragCoord.xy / resolution;
       vec2 p = vec2(uv.x, 1.0 - uv.y) * viewport;
@@ -95,8 +77,7 @@
         vec3 air = vec3(p / grain, .4) + vec3(-time*.040,time*.010,time*.022);
         vec3 sharedCurrent = vec3(noise(air*.6+vec3(8.1,time*.018,3.2)),
           noise(air*.6+vec3(2.6,9.4,time*.014)),0.0)-vec3(.5,.5,0.0);
-        vec3 sharedSpill, sharedShaft;
-        gather(p, 0.0, sharedSpill, sharedShaft);
+        vec2 sharedLight = light(p, eyes.xy, directions.xy, 0.0) * headLevels.x + light(p, eyes.zw, directions.zw, 0.0) * headLevels.y;
         const int DEPTHS = 2;
       #else
         const int DEPTHS = 6;
@@ -112,21 +93,20 @@
         // single flat pattern. They keep moving when playback is paused.
         #ifdef COMPACT
           vec3 current = sharedCurrent;
-          vec3 spill = sharedSpill, shaftLight = sharedShaft;
+          vec2 incoming = sharedLight;
         #else
           vec3 current = vec3(
             noise(world * .6 + vec3(8.1, time * .018, 3.2)),
             noise(world * .6 + vec3(2.6, 9.4, time * .014)), 0.0) - vec3(.5,.5,0.0);
-          vec3 spill, shaftLight;
-          gather(p, depth, spill, shaftLight);
+          vec2 incoming = light(p, eyes.xy, directions.xy, depth) * headLevels.x + light(p, eyes.zw, directions.zw, depth) * headLevels.y;
         #endif
         float d = density(world + current * .5) * cloud;
         // Always-visible faint ambient haze preserves cloud identity in darkness.
         vec3 ambient = vec3(.085, .080, .071);
-        vec3 scattered = spill * (.18 + intensity * .82) * .125;
-        vec3 shaft = shaftLight * intensity * .10;
+        vec3 scattered = vec3(1.0, .75, .45) * incoming.x * (.18 + intensity * .82) * .125;
+        vec3 shaft = vec3(1.0, .81, .53) * incoming.y * intensity * .10;
         float sourceGain = 1.0 + mouthMode * 4.2;
-        fog += d * (ambient + wash + (scattered + shaft) * sourceGain) / float(DEPTHS);
+        fog += d * (ambient + (scattered + shaft) * sourceGain) / float(DEPTHS);
       }
       // Thin fog, without opaque smoke puffs or a full-page colour wash.
       gl_FragColor = vec4(fog, 1.0);
@@ -165,8 +145,7 @@
           gl.linkProgram(program);
           gl.deleteShader(vs); gl.deleteShader(fs);
           if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
-          const uniforms = Object.fromEntries(['resolution','viewport','eyes','directions','time','intensity','headLevels','mouthMode','smokeDensity',
-            'colorLeft','colorRight','floorOrigins','floorDirections','floorLeft','floorRight','wash']
+          const uniforms = Object.fromEntries(['resolution','viewport','eyes','directions','time','intensity','headLevels','mouthMode','smokeDensity']
             .map(name => [name, gl.getUniformLocation(program, name)]));
           variants.set(key, { key, program, uniforms });
         } catch (error) {
@@ -314,9 +293,7 @@
       if (canvas.height !== nextHeight) canvas.height = nextHeight;
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
-    const AMBER = [1, .75, .45], NONE = [0, 0, 0];
-    // stage (optional): { colors: [rgb, rgb], floor: [{ x, y, angle, color }×2], wash: rgb }
-    function render(seconds, degrees, level, levels = [1, 1], stage = null) {
+    function render(seconds, degrees, level, levels = [1, 1]) {
       step(seconds);
       if (lost || !selected) return;
       uploadDensity();
@@ -336,18 +313,6 @@
       gl.uniform2f(uniforms.headLevels, ...levels.map(value => clamp(finite(value, 1), 0, 1)));
       gl.uniform1f(uniforms.mouthMode, mouthMode ? 1 : 0);
       gl.uniform1i(uniforms.smokeDensity, 0);
-      const colors = stage?.colors || [AMBER, AMBER];
-      gl.uniform3fv(uniforms.colorLeft, colors[0]);
-      gl.uniform3fv(uniforms.colorRight, colors[1]);
-      const floor = stage?.floor || [];
-      const corner = index => floor[index] || { x: -1e4, y: -1e4, angle: 0, color: NONE };
-      const [a, b] = [corner(0), corner(1)];
-      gl.uniform4f(uniforms.floorOrigins, a.x, a.y, b.x, b.y);
-      gl.uniform4f(uniforms.floorDirections, Math.cos(a.angle * Math.PI / 180), Math.sin(a.angle * Math.PI / 180),
-        Math.cos(b.angle * Math.PI / 180), Math.sin(b.angle * Math.PI / 180));
-      gl.uniform3fv(uniforms.floorLeft, a.color);
-      gl.uniform3fv(uniforms.floorRight, b.color);
-      gl.uniform3fv(uniforms.wash, stage?.wash || NONE);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
     return { resize, render, setEmission };

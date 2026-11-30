@@ -36,7 +36,6 @@ function fixture({ width = 1000, available = true } = {}) {
     uniform4f: (name, ...values) => uniforms[name] = values,
     uniform1f: (name, value) => uniforms[name] = value,
     uniform1i: (name, value) => uniforms[name] = value,
-    uniform3fv: (name, value) => uniforms[name] = Array.from(value),
     drawArrays() {},
   };
   const canvas = { dataset: {}, getContext: () => gl,
