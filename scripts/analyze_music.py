@@ -18,7 +18,7 @@ import librosa
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from audio_tracks import catalog_tracks
-from meter_score import decode_meter, meter_pulses
+from meter_score import decode_meter, meter_pulses, repair_beats
 from drum_details import arrange_details
 from music_context import analyze_context
 
@@ -254,8 +254,16 @@ def arrange_accents(events, phrases, beats, pulse_grid=None):
         # Filter each real attack against the slot before picking one. Merging
         # first allowed a louder offbeat to erase a quieter, correctly timed hit.
         nearby=[e for e in candidates if abs(e['time']-t)<=radius]
-        if not nearby:continue
-        e=min(nearby,key=lambda e:(abs(e['time']-t)/radius)-.12*e['weight'])
+        if nearby:e=min(nearby,key=lambda e:(abs(e['time']-t)/radius)-.12*e['weight'])
+        elif pulse_grid is not None:
+            # The tracked beat is reliable; the separated stem misses many
+            # attacks in fast, dense playing. Dropping those slots read as
+            # skipped beats, so keep the pulse on the beat grid instead, at the
+            # phrase's typical real-hit strength (slightly softer).
+            real=[a['strength'] for a in chosen if a['phrase'] is p and not a.get('grid')]
+            strength=(float(np.median(real)) if real else .5)*.9
+            e={'time':t,'type':'kick','strength':round(strength,4),'weight':0.,'phrase':p,'grid':True}
+        else:continue
         minimum=max(.42,slot['period']*.65) if pulse_grid is not None else max(.30,beat_period*.78)
         if not chosen or e['time']-chosen[-1]['time']>=minimum:chosen.append(e)
     # A genuine section entrance can fall between two tracker slots. Keep its
@@ -281,7 +289,9 @@ def arrange_accents(events, phrases, beats, pulse_grid=None):
         if pulse_grid is None:
             if kind=='snare' and p['style']%4 in [1,2]:side=p['style']%4-1
             if kind=='fill':side=len(accents)%2
-        accents.append({'time':round(e['time'],4),'type':kind,'strength':round(e['strength'],4),'side':side})
+        accent={'time':round(e['time'],4),'type':kind,'strength':round(e['strength'],4),'side':side}
+        if e.get('grid'):accent['grid']=True
+        accents.append(accent)
     return accents
 
 
@@ -425,7 +435,7 @@ def analyze(stem,mix,duration=None,meter=None):
     decoded=None;pulse_grid=None
     if meter is not None:
         if abs(meter['duration']-duration)>.06:raise ValueError('Meter duration does not match audio')
-        beats=meter['beats']
+        beats=repair_beats(meter['beats'])
         decoded=decode_meter(beats,meter['downbeatProbability'],meter['fps'])
         # Preserve the approved v6 cadence; detail/context layers never feed
         # back into meter selection or the matched main drum attacks.
@@ -450,13 +460,13 @@ def analyze(stem,mix,duration=None,meter=None):
                       'instrumentLabels':'estimated','tempo':round(tempo,2),'events':counts,
                       'musicContext':'full-mix/slow-energy-brightness-texture',
                       'crashes':sum(e.get('crash',False) for e in features['events']),
-                      'stemOffsetSamples':0,'stemSampleRate':RATE,'arrangement':7}}
+                      'stemOffsetSamples':0,'stemSampleRate':RATE,'arrangement':8}}
     if decoded is not None:
         cues['downbeats']=decoded['barstarts']
         cues['cadence']=pulse_grid
         cues['analysis']['meter']={'model':meter['model'],'method':'four-state-viterbi/nearest-real-drum',
             'beatsPerBar':4,'phaseChanges':len(decoded['phaseChanges']),
-            'maximumSnapSeconds':.055,'minimumPulseSeconds':.42,
+            'maximumSnapSeconds':.055,'minimumPulseSeconds':.42,'missingAttack':'grid-pulse','beatRepair':'fill-2x-3x-intervals',
             'checkpointSha256':meter.get('checkpointSha256')}
     return cues,features
 

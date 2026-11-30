@@ -72,7 +72,7 @@ class RhythmCadenceTest(unittest.TestCase):
                 outputs.append(times)
         np.testing.assert_allclose(outputs[0], outputs[1], atol=.0001)
 
-    def test_empty_meter_slots_are_skipped_without_fabricating_or_shifting_hits(self):
+    def test_empty_meter_slots_pulse_on_the_beat_without_shifting_real_hits(self):
         beats = [round(1 + i * .3, 4) for i in range(40)]
         pulse_grid = a.meter_pulses(beats, (np.arange(len(beats)) % 4).tolist())
         missing = {5, 11}
@@ -82,20 +82,34 @@ class RhythmCadenceTest(unittest.TestCase):
             time = slot['time']
             if index in missing:
                 # Neither a cymbal on the slot nor a loud late snare counts as
-                # the missing real kick/snare attack for that rhythmic landing.
+                # the real attack: the slot pulses exactly on the tracked beat.
                 events.extend([
                     {'time': time, 'type': 'cymbal', 'strength': 1, 'crash': True},
                     {'time': round(time + .15, 4), 'type': 'snare', 'strength': 1},
                 ])
+                expected.append(time)
             else:
                 expected.append(round(time + .01, 4))
                 events.append({'time': expected[-1], 'type': 'kick', 'strength': .7})
         events.sort(key=lambda event: event['time'])
         phrases = [{'start': 0, 'end': 14, 'kind': 'groove', 'style': 1}]
         accents = a.arrange_accents(events, phrases, beats, pulse_grid)
-        np.testing.assert_allclose([event['time'] for event in accents], expected,
-                                   atol=.0001)
-        self.assertEqual(len(accents), len(pulse_grid) - len(missing))
+        np.testing.assert_allclose([event['time'] for event in accents], expected, atol=.0001)
+        self.assertEqual(len(accents), len(pulse_grid), 'no planned beat is dropped')
+        grid = [event for event in accents if event.get('grid')]
+        self.assertEqual(len(grid), len(missing))
+        for event in grid:
+            self.assertEqual(event['type'], 'kick')
+            self.assertLess(event['strength'], .7, 'a filled beat stays a little softer than real hits')
+        self.assertFalse(any(event.get('grid') for event in accents if event['time'] not in
+                             [pulse_grid[index]['time'] for index in missing]))
+
+    def test_tracker_dropouts_are_restored_but_tempo_changes_are_not(self):
+        steady = [round(i * .3, 4) for i in range(20)]
+        dropped = steady[:8] + steady[9:14] + steady[16:]
+        np.testing.assert_allclose(a.repair_beats(dropped), steady, atol=.0001)
+        changing = [round(i * .3, 4) for i in range(10)] + [round(2.7 + i * .5, 4) for i in range(1, 10)]
+        self.assertEqual(a.repair_beats(changing), changing)
 
     def test_fallback_fill_does_not_add_intervening_fast_beats(self):
         beats = np.arange(0, 12, 1 / 3).tolist()

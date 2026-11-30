@@ -64,7 +64,7 @@ def arrange_details(events, phrases, beats, phases, pulse_grid, accents):
     # A recurring snare answer on beats 2/4 is intentional backbeat, unlike an
     # arbitrary loud onset. Keep it only in moderate beat-level passages and
     # require another answer nearby. The very fast parts use fill gestures only.
-    answers=[]
+    answers=[];open_slots=[]
     for index,t in enumerate(beats):
         if phases[index]%2!=1:continue
         local=np.diff(beats[max(0,index-4):min(len(beats),index+5)])
@@ -73,10 +73,24 @@ def arrange_details(events, phrases, beats, phases, pulse_grid, accents):
         if near:
             e=min(near,key=lambda e:abs(e['time']-t))
             answers.append({**e,'side':0 if phases[index]==1 else 1,'beatIndex':index})
+        elif active(t) and clear(t,.18):open_slots.append(index)
+    # Once real answers establish a backbeat (two within eight beats), a 2/4
+    # slot the separated stem missed is answered on the tracked beat, at the
+    # local real-answer strength. Otherwise the beat reads as dropped.
+    for index in open_slots:
+        nearby=[e for e in answers if abs(e['beatIndex']-index)<=8]
+        if len(nearby)<2:continue
+        answers.append({'time':round(float(beats[index]),4),'type':'snare','grid':True,
+                        'strength':round(float(np.median([e['strength'] for e in nearby])),4),
+                        'side':0 if phases[index]==1 else 1,'beatIndex':index})
+    answers.sort(key=lambda e:e['time'])
+    real=[e for e in answers if not e.get('grid')]
     for e in answers:
-        if not any(0<abs(e['beatIndex']-other['beatIndex'])<=8 for other in answers):continue
+        if not e.get('grid') and not any(0<abs(e['beatIndex']-other['beatIndex'])<=8 for other in real):continue
         if any(abs(e['time']-d['time'])<.18 or d.get('windowStart',1e9)<=e['time']<=d.get('windowEnd',-1) for d in details):continue
-        details.append({'time':e['time'],'type':'backbeat','strength':e['strength'],'side':e['side']})
+        detail={'time':e['time'],'type':'backbeat','strength':e['strength'],'side':e['side']}
+        if e.get('grid'):detail['grid']=True
+        details.append(detail)
 
     # Strong, sustained cymbal hits get broad haze and a small opening; the
     # baker only adds a direct bloom when reinforcing an existing main hit.

@@ -7,6 +7,30 @@ The final renderer still matches these slots to real separated drum attacks.
 import numpy as np
 
 
+def repair_beats(beats, tolerance=.15):
+    """Fill beats the tracker dropped inside steady playing.
+
+    An interval of about two or three times its neighbours' median is a missed
+    beat (or two), not a tempo change: insert evenly spaced beats there. Tempo
+    changes alter every neighbouring interval and are left untouched.
+    """
+    beats = [float(t) for t in beats]
+    if len(beats) < 6:
+        return beats
+    intervals = np.diff(beats)
+    repaired = [beats[0]]
+    for i, interval in enumerate(intervals):
+        around = np.r_[intervals[max(0, i - 4):i], intervals[i + 1:i + 5]]
+        local = float(np.median(around)) if len(around) else interval
+        for missing in (2, 3):
+            if local > 0 and abs(interval / local - missing) <= tolerance * missing:
+                step = interval / missing
+                repaired.extend(round(beats[i] + step * k, 4) for k in range(1, missing))
+                break
+        repaired.append(beats[i + 1])
+    return repaired
+
+
 def decode_meter(beats, downbeat_probability, fps=50, transition_penalty=8.0):
     beats = np.asarray(beats, dtype=float)
     probability = np.asarray(downbeat_probability, dtype=float)

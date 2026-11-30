@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const { createHash } = require('node:crypto');
 const score = require('../inc/light-score.js');
 const root = path.resolve(__dirname, '..');
-const rhythmV6 = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/rhythm-v6.json'), 'utf8'));
+const rhythm = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/rhythm-v8.json'), 'utf8'));
 const context = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'inc/catalog.js'), 'utf8'), context);
 
@@ -23,12 +23,12 @@ function rhythmHash(value) {
   return createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 }
 
-test('the complete catalog retains its approved v6 rhythm baseline', () => {
+test('the complete catalog retains its approved v8 rhythm baseline', () => {
   const ids = context.window.DemeritCatalog.flatMap(album => album.tracks.map(track => track.id));
-  assert.deepEqual(Array.from(ids).sort(), Object.keys(rhythmV6.tracks).sort(),
+  assert.deepEqual(Array.from(ids).sort(), Object.keys(rhythm.tracks).sort(),
     'every published track needs its original rhythm baseline');
-  assert.equal(rhythmV6.version, 6);
-  assert.match(rhythmV6.sourceCommit, /^[a-f0-9]{40}$/);
+  assert.equal(rhythm.version, 8);
+  assert.match(rhythm.sourceCommit, /^[a-f0-9]{40}$/);
 });
 
 for (const album of context.window.DemeritCatalog) for (const track of album.tracks) {
@@ -37,8 +37,8 @@ for (const album of context.window.DemeritCatalog) for (const track of album.tra
     const audio = fs.readFileSync(path.join(root, track.src));
     const cues = JSON.parse(fs.readFileSync(path.join(root, track.cues.split('?')[0]), 'utf8'));
     assert.equal(cues.analysis.sourceSha256, createHash('sha256').update(audio).digest('hex'));
-    const baseline = rhythmV6.tracks[track.id];
-    assert.ok(baseline, 'this song has an approved v6 rhythm baseline');
+    const baseline = rhythm.tracks[track.id];
+    assert.ok(baseline, 'this song has an approved v8 rhythm baseline');
     assert.equal(cues.analysis.sourceSha256, baseline.sourceSha256,
       'the rhythm baseline belongs to the exact same audio recording');
     for (const field of ['beats', 'downbeats', 'cadence', 'accents']) {
@@ -46,9 +46,9 @@ for (const album of context.window.DemeritCatalog) for (const track of album.tra
       assert.equal(cues[field].length, baseline[field].count,
         `${field}: detail and context layers must not add or remove main rhythm events`);
       assert.equal(rhythmHash(cues[field]), baseline[field].sha256,
-        `${field}: detail and context layers must preserve every v6 rhythm value and position`);
+        `${field}: detail and context layers must preserve every v8 rhythm value and position`);
     }
-    assert.equal(cues.analysis.arrangement, 7);
+    assert.equal(cues.analysis.arrangement, 8);
     assert.equal(cues.analysis.meter.model, 'Beat This! final0');
     assert.match(cues.analysis.meter.checkpointSha256, /^[a-f0-9]{64}$/);
     for (let index = 0; index < cues.accents.length; index++) {

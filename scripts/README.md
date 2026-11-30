@@ -1,13 +1,9 @@
 # Offline music and light scores
 
-The offline pipeline produces musical facts: beats, downbeats, drum accents
-(with head side), details (snare answers, crashes, fills) and phrases with
-their full-mix energy. The browser's light director (`inc/light-director.js`)
-turns these into the show at runtime, so the choreography can change without
-re-running any analysis. The build ships only those fields; the baked v3
-channels stay in the source JSON for the `?debug` A/B comparison. Audio files
-are kept intact. Models, separated stems and cached inference results stay
-offline.
+The browser samples a deterministic 50 Hz score against the audible media
+timeline. Audio files are kept intact. Models, separated stems and cached
+inference results stay offline; the build ships only the baked channels and
+phrase kinds the browser reads.
 
 Install `requirements-audio.txt` and optionally `requirements-meter.txt` in an
 isolated Python environment. FFmpeg must be on the path. From the repository:
@@ -33,13 +29,20 @@ SHA256 and duration before they are used.
 - Main light pulses use beats 1/3 in fast passages and each beat when the model
   already follows a slower beat level. Separate tempo thresholds and changes
   only at bar boundaries prevent subdivision from switching back and forth.
-- Each planned pulse must match a real separated kick/snare attack within
-  55 ms. Choose by proximity before strength. Missing attacks are skipped. The score enforces
-  at least 420 ms between main pulses, including meter corrections. Both heads
-  share the main cadence while their motion and continuous bed remain independent.
+- Each planned pulse snaps to a real separated kick/snare attack within
+  55 ms, choosing by proximity before strength. When the stem missed the
+  attack, the pulse still lands on the tracked beat at the phrase's typical
+  real-hit strength (x0.9, marked `grid`) — a skipped slot read as a dropped
+  beat. The score enforces at least 420 ms between main pulses, including meter
+  corrections. Both heads share the main cadence while their motion and
+  continuous bed remain independent.
+- Beats the tracker dropped inside steady playing (an interval of about 2x or
+  3x its neighbours) are restored before meter decoding; tempo changes, which
+  alter every neighbouring interval, are left alone.
 - A separate `details` layer restores musical answers at a lower dynamic range:
   recurring snare attacks on beats 2/4 can answer on one side, with at least
-  180 ms of clearance from a main accent. Very fast passages do not enable a
+  180 ms of clearance from a main accent. Once two real answers within eight
+  beats establish the backbeat, a 2/4 slot the stem missed answers on the beat. Very fast passages do not enable a
   constant stream of these answers.
 - Fill detection checks every bar ending, counts both low and mid-band attacks,
   and requires a short run and a density increase over actual recent playing.
@@ -54,8 +57,10 @@ SHA256 and duration before they are used.
   two seconds. They gently vary the continuous bed, sweep range and haze only;
   they cannot schedule pulses or change their timing, subdivision or phase.
   These are acoustic proxies for musical development, not emotion labels.
-- Arrangement 7 preserves all 15 tracks' main accents, beat and cadence data
-  exactly from arrangement 6. A checked-in fingerprint guards this boundary.
+- Arrangement 8 (grid pulses, backbeat fill, beat repair) is fingerprinted in
+  `tests/fixtures/rhythm-v8.json`; regenerate it only for an approved change.
+- Re-running without Beat This!: `analyze_music.py --meter` accepts meter files
+  rebuilt from a score's own `beats`/`downbeats` (they decode to the same bars).
 
 The beat/bar distinction and continuity constraint follow established
 [joint beat/downbeat tracking practice](https://madmom.readthedocs.io/en/v0.16.1/modules/features/downbeats.html).

@@ -1,0 +1,292 @@
+{
+  "version": 8,
+  "sourceCommit": "f0697d7363e9f6aebd8154588fee02279e533bee",
+  "description": "Approved rhythm after arrangement 8: every planned meter slot lights (grid pulse when the stem missed the attack), established 2/4 answers are filled on the beat, and beats the tracker dropped inside steady playing are restored. Generated on top of sourceCommit. Arrays retain order; object keys are sorted before JSON serialization and SHA-256.",
+  "tracks": {
+    "walking-out-of-fog": {
+      "sourceSha256": "e12168d33056ae7b7ae18727c45ea23eac3718d26573d4754972752dba2034b2",
+      "beats": {
+        "count": 797,
+        "sha256": "73d39b85cdb750796d2e6985b85442e919771f7e88fa1dd60a9d9c7c1a4efb13"
+      },
+      "downbeats": {
+        "count": 195,
+        "sha256": "35e876538e3b30ed371096cb22ccbc1036d9684528b5c61a0100cd1e3efc8607"
+      },
+      "cadence": {
+        "count": 382,
+        "sha256": "66ea038444cdda31f9520ce056d0120ffdf7a97514cf48786489005fe52e282f"
+      },
+      "accents": {
+        "count": 364,
+        "sha256": "98f6bb018e3b0e56ea256ce8f821fd259f51baca52037df28dfd7ddcf4e8efb8"
+      }
+    },
+    "barefaced-lies": {
+      "sourceSha256": "02fad428ee22160006948b9b116b5022fe054c66253f1a4c609a9f10402d3789",
+      "beats": {
+        "count": 764,
+        "sha256": "da37d3681b0d8cd2e9110b8b3568732322e1e196267baf310b2dcc5ee72a7d80"
+      },
+      "downbeats": {
+        "count": 189,
+        "sha256": "f192b63dc4c614329ea28a5292ec5f77beaae4db3c6d4e6132bc74ae15694813"
+      },
+      "cadence": {
+        "count": 388,
+        "sha256": "51be2ad46605e11f9391c4d23b43e5e96de5defa23f574ee3784060e31fe6db3"
+      },
+      "accents": {
+        "count": 381,
+        "sha256": "7077ce3c8d91a72b03a0c4a828e6d096a5b1ca07d89150a6abbc4d3142d8d126"
+      }
+    },
+    "childhood-nightmare": {
+      "sourceSha256": "16fb0a49084af4380b68fb302bde1e68f729364fd778bf534b6df878dbfb1fda",
+      "beats": {
+        "count": 701,
+        "sha256": "07391d2ada8bb2bb493b80b1e1190f087c3eb6eff884639fd6d4f0659b5816c2"
+      },
+      "downbeats": {
+        "count": 173,
+        "sha256": "34f1ba76ef7e8c1c22676e41c62b27546c3164c404e57abe00b68b052f3a56a7"
+      },
+      "cadence": {
+        "count": 345,
+        "sha256": "deece495a4ae2af83faf159c558f2aa0b03399817fee616403477b72bee25a4f"
+      },
+      "accents": {
+        "count": 303,
+        "sha256": "3d9b16125db821b6d45a8a0bfedf0fb17e922d925e2dcb18d2673c690b50a678"
+      }
+    },
+    "bye-bye-my-country": {
+      "sourceSha256": "be612b01ac746503996f7dc5e1ce9047ce8867eaca953e9a8469b51e51d9ce20",
+      "beats": {
+        "count": 562,
+        "sha256": "7dc4a3b4a8ce5b32cf89943373030a5ac4823fff595f0c63d4ac4f7114a72786"
+      },
+      "downbeats": {
+        "count": 136,
+        "sha256": "721693442f95d13381f6d1dfa6aca11a854a3107de2d30bdbdd760201cc7efe1"
+      },
+      "cadence": {
+        "count": 297,
+        "sha256": "5a6ac1c078d8af273e556cdd039a48bc1486eaac04361b65193c4a03583b70d4"
+      },
+      "accents": {
+        "count": 274,
+        "sha256": "2b13bc8550609d0b3e32b036968b94e4d20621fe5f0bbe50f778bb53e61ba7f2"
+      }
+    },
+    "live-d22-intro": {
+      "sourceSha256": "daf1c977b7ad667c12b774942cb381bf634cf530e742ea1c9a6d030b83fdea40",
+      "beats": {
+        "count": 249,
+        "sha256": "7e4d11f3b7c7656b2b8fbb1260dc8cd9a2436e02f2c34762b6edb62e7e4b398e"
+      },
+      "downbeats": {
+        "count": 61,
+        "sha256": "892b7831029fb9757973b3ac3d0a7f66d98a9ac80f9f0dd30fdea38bc1cc396c"
+      },
+      "cadence": {
+        "count": 123,
+        "sha256": "5356d42299526f28660b29d7ce4ad00ef4a4d8173fc5d37bba3990713657f0d9"
+      },
+      "accents": {
+        "count": 101,
+        "sha256": "56bde7a29e8959349cb0f34eb250e70b4ca5bff2054fbc2f3311879f4939d194"
+      }
+    },
+    "live-d22-fuck-the-schemers": {
+      "sourceSha256": "3722c2cdee05228062561a9a9f1bacc5ee2ee7c8384a40ee6fc39e89a27069cb",
+      "beats": {
+        "count": 654,
+        "sha256": "77eafe844aa3b80e1cf7054745e213994e4730eef6535cf481f17cf270dc0cd4"
+      },
+      "downbeats": {
+        "count": 161,
+        "sha256": "026534b1da760382f12d46639c73a573086651cd23c2d74206bfeff93a55c8b2"
+      },
+      "cadence": {
+        "count": 317,
+        "sha256": "ee854bb349c1b73f1bd181ddbbd619544f6d022c7c3d7f5c6ad5244ef550982c"
+      },
+      "accents": {
+        "count": 310,
+        "sha256": "ffd86d383c9cdab985d612a4aa2ee38bf8523bc336747e747e4e1ca978684d94"
+      }
+    },
+    "live-d22-keep-yourself": {
+      "sourceSha256": "4ca17d14d30241dd679e2e2d522698588a514f86638bf04ba1876e77a83d5ccc",
+      "beats": {
+        "count": 197,
+        "sha256": "53453aa4d058916da1adf7e847e1a09e7e782b3778dcc1985d689a4a3ac820de"
+      },
+      "downbeats": {
+        "count": 49,
+        "sha256": "d43470cf3d5e542ed997150bd15b6b8fe05fdb46db5236feb96e3d0815f1b281"
+      },
+      "cadence": {
+        "count": 170,
+        "sha256": "8b3989b777de3dd346725796258a60fa46e9f57c995e170cdf2040a0f7d24196"
+      },
+      "accents": {
+        "count": 170,
+        "sha256": "72a19b41100cb2547b5c7fd8b710c4efc4cce6e53a735967cda8a6930ed81cb6"
+      }
+    },
+    "live-d22-fight-your-apathy": {
+      "sourceSha256": "80f57db5510ef4f63559f8c58496cac6343c10a5b7b6e85ec949c616ce63bac3",
+      "beats": {
+        "count": 502,
+        "sha256": "8746413c1a33730bce1a62068e3169fbeebae33da09cb8d36e6c88c12ddd1cd4"
+      },
+      "downbeats": {
+        "count": 124,
+        "sha256": "ad1608608d8e012eed65b63688c624b434c5668ddff83d04b4755371ceb943f9"
+      },
+      "cadence": {
+        "count": 250,
+        "sha256": "30f33969af2a87ed9386f2dd1f2f3e1548f29b25ef8e8c1e0da9fbeb0b8ea532"
+      },
+      "accents": {
+        "count": 241,
+        "sha256": "92b372d332e9f67dffe8eb4923f5889346f1d4319aba6d5d01e155172c297314"
+      }
+    },
+    "live-d22-blitzkreig-bop": {
+      "sourceSha256": "90233b232295b4d200a17740b6d07020303cd90b9fa9e64512ca7221112d92d2",
+      "beats": {
+        "count": 641,
+        "sha256": "4563738b2b497c8998f450ce16a5a2d59f0454744c5131f8169aeaea0239117d"
+      },
+      "downbeats": {
+        "count": 162,
+        "sha256": "1b496b747d276ff20dc06cab1bf230bdb46d8b235c0616309da8bd49e4210ba1"
+      },
+      "cadence": {
+        "count": 339,
+        "sha256": "ca93e90b316dd93c84bea817a7b03d3842465e84603c3574df3bdff45a1a164c"
+      },
+      "accents": {
+        "count": 320,
+        "sha256": "f60af22868193b5df1d1910824e33fa6237744cfc6b3d4882b7215c6eb0d122a"
+      }
+    },
+    "live-d22-voice-of-the-people": {
+      "sourceSha256": "ce9e36ee62326abe91bf1fc1b899b190001fce9f8f0ef6432c1fbbe31f06ca36",
+      "beats": {
+        "count": 791,
+        "sha256": "602500b9be9310185329909c848f5c73c85da8c773d798259a90e99085f88e77"
+      },
+      "downbeats": {
+        "count": 196,
+        "sha256": "88c616a39d1d40cacaa72832e61597faf5434aedf39cd03aa5d74bffdff2e59d"
+      },
+      "cadence": {
+        "count": 366,
+        "sha256": "0a7595cfaa4da55eeaa1610a1978e6f6a2027b87ad1ae182912c8beff45b7af1"
+      },
+      "accents": {
+        "count": 322,
+        "sha256": "768819f0e6cedee6a2437219b75f289cb0b46651c04bd9c0835b0cb0169e38df"
+      }
+    },
+    "live-d22-never-gonna-change": {
+      "sourceSha256": "3db53ad561bd0bef0ab2b553d946ed32e81093a0f152e65498ca24ca8eafeebe",
+      "beats": {
+        "count": 559,
+        "sha256": "5a908c3837de5f3e4679f6e89e7ef970177ad144b897c45b880a432a8abb4615"
+      },
+      "downbeats": {
+        "count": 139,
+        "sha256": "36d31ae70be6e1446bbd0541f1a6e23b015a0c83822e7367f97f4ac68cb2e887"
+      },
+      "cadence": {
+        "count": 302,
+        "sha256": "18e29c911c3991daabe1c54a142616613970f865b1e94000005ea966e25ccc24"
+      },
+      "accents": {
+        "count": 299,
+        "sha256": "425d8681e6a1610b8533de4b472be209c837f98136d304c2e2449dd9998402dd"
+      }
+    },
+    "live-d22-bye-bye-my-country": {
+      "sourceSha256": "e863cc68873e688c9d6eea7b542e8db31b7fe3f874823c2bb7a25bbe33df2bf7",
+      "beats": {
+        "count": 496,
+        "sha256": "81b640bdca0188c153115d47ad7beee2fe097865a3aa94c91d2f2ae43bba54c8"
+      },
+      "downbeats": {
+        "count": 119,
+        "sha256": "212b7e0bba7635f8bd52b3c03fed1bfc9c8deb6bf6b3540430160bcbb8a4ea95"
+      },
+      "cadence": {
+        "count": 285,
+        "sha256": "b4a7b7ecf8e82f4b38a8752c453e4138903dcaf2aafb2dc4d978743a62fb307d"
+      },
+      "accents": {
+        "count": 263,
+        "sha256": "6279d3e691bd5133904c5821874f3abea1d2fd836beab90e462c97e5673692f7"
+      }
+    },
+    "live-d22-unity-is-a-not-slogan": {
+      "sourceSha256": "8510c4a1dfe2405bd756f2c9d963a961d7da7209a466bcdee1369d21528f6c0f",
+      "beats": {
+        "count": 426,
+        "sha256": "110d3eabd642052116852929c7f4c99c3a50f1529d5775286d7d26b975c9f1bb"
+      },
+      "downbeats": {
+        "count": 107,
+        "sha256": "b70f49512242d41d3293987a006175c95169cdaf54a3ae62630271e6992fe7f9"
+      },
+      "cadence": {
+        "count": 283,
+        "sha256": "071d50ee56657ec9343513c23bb81347cee1056ba54a453b1590c1dfcba6c999"
+      },
+      "accents": {
+        "count": 274,
+        "sha256": "01aa0fed5ae53eb978216812bac3e645ae5e35cdc105f86c7ab6b63e800d78d6"
+      }
+    },
+    "live-d22-39005": {
+      "sourceSha256": "d8df6aac4cc8a0556c792067b52469fb4553112b5533feaf25e91d59fd752de1",
+      "beats": {
+        "count": 531,
+        "sha256": "b6ea6612d487e79fd44997ffc71c1db306f36adb1dd5f868e6d913f0bda4509b"
+      },
+      "downbeats": {
+        "count": 127,
+        "sha256": "fa174b1d38e83104ace9a65db296ce03812aee5383a1c8c7c204e781c0a5bb02"
+      },
+      "cadence": {
+        "count": 308,
+        "sha256": "a654a704e0a5c1461e81b5592024af25129eded5b288593dc233290d3e602c6b"
+      },
+      "accents": {
+        "count": 299,
+        "sha256": "64c08e1af7d9a0defdc36702a15d325de79ac17474e4756b2d74a85cfd2f336c"
+      }
+    },
+    "live-d22-the-world-has-become-a-battlefield": {
+      "sourceSha256": "f17f2f88e1fa95767692b16ad136dc21184a5d9bad00956287a1a44141b966fd",
+      "beats": {
+        "count": 437,
+        "sha256": "1b962dd5ac938410f2a8f92d756a4d4055edf5c0440dc880facb9d5e26391a16"
+      },
+      "downbeats": {
+        "count": 107,
+        "sha256": "b106742bc38595cb3961c62f67de84205973da9265a322b93cdc2e8fd4bd49ef"
+      },
+      "cadence": {
+        "count": 304,
+        "sha256": "332f8ba509b66786ef30ddafb59cab4c8c7f4c80e081ce7633d8876607e14a06"
+      },
+      "accents": {
+        "count": 299,
+        "sha256": "9ac0d1bdf6e9e9b859f38cbc11d97e62f193308d66a0c7191aa248c335171abd"
+      }
+    }
+  }
+}
